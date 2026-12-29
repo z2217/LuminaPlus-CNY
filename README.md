@@ -1,6 +1,6 @@
 # LuminaPlus-CNY
 
-基于 volcano-1025/CFSM-Theme-LuminaPlus v1.2.25。增加人民币换算和三网手动标签，隐藏标题与页脚，保留快捷栏间距。详见使用说明.txt。下方为上游文档。
+基于 volcano-1025/CFSM-Theme-LuminaPlus v1.2.25。增加人民币换算和三网实测线路显示，隐藏标题与页脚，保留快捷栏间距。详见使用说明.txt。下方为上游文档。
 
 # CFSM-Theme-LuminaPlus
 

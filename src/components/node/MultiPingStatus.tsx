@@ -88,12 +88,11 @@ const MultiPingMetricRow = memo(function MultiPingMetricRow({
         {metric === "latency" && (
           <PingLineSwitcher uuid={uuid} slot={slot} taskName={line.taskName} />
         )}
-        {metric === "loss" && line.taskId <= 3 && (
-          <span className="route-pair" title={"手动标注 · 去程 " + (line.route?.[0] ?? "—") + " / 回程 " + (line.route?.[1] ?? "—")}>
-            <span>去 {line.route?.[0] ?? "—"}</span>
-            <span>回 {line.route?.[1] ?? "—"}</span>
+        {metric === "loss" && line.taskId <= 3 && line.route?.length ? (
+          <span className="route-pair" title={line.route.join(" / ")}>
+            {line.route.map((label,index) => <span key={index}>{label}</span>)}
           </span>
-        )}
+        ) : null}
         <strong
           className="multi-ping-value tabular"
           style={{

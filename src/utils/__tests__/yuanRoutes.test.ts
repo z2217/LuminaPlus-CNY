@@ -1,8 +1,11 @@
 import { expect,it } from "vitest";
-import {routeTags} from "../routes";
+import {routeNames} from "../routes";
 import {displayMoney} from "../cost";
-it("keeps ordinary tags and maps carrier ids",()=>{
- expect(routeTags("日本，移动:CMI/CMIN2,电信:163/9929;联通:4837/4837")).toEqual({tags:"日本",routes:{3:["CMI","CMIN2"],1:["163","9929"],2:["4837","4837"]}});
+it("accepts fresh measurements only with directional slots",()=>{
+ const a={at:8000000,name:"9929"}, b={at:8000000,name:"163"};
+ expect(routeNames({x:{1:[a,a],2:[b,a],3:[null,{...a,at:1}]}},"x",8000001)).toEqual({1:["9929","9929"],2:["163","9929"]});
+ expect(routeNames({x:{1:[null,b]}},"x",8000001)).toEqual({1:["","163"]});
+ expect(routeNames({},"missing",8000000)).toEqual({});
 });
 it("converts prices without changing free plans",()=>{
  const rate={CNY:6.6,USD:1,HKD:7.8};
@@ -13,3 +16,4 @@ it("converts prices without changing free plans",()=>{
  expect(price("EUR",3)).toBeNaN();
  expect(price("$",-1)).toBe(-1);
 });
+

@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { displayMoney, getExchangeRates } from "@/utils/cost";
-import { routeTags } from "@/utils/routes";
+import { routeNames, routeUrl } from "@/utils/routes";
 import { t } from "@/i18n";
 import { useMemo } from "react";
 import { useHourlyClock, useMinuteClock } from "@/hooks/useClock";
@@ -141,7 +141,18 @@ export function useNodeCardModel(
   // 行序按这台节点实际显示的线路排：站点设置打底、访客在卡片上换过的行盖上去（PingLineSwitcher），
   // 和 useNodePingOverviewLines 取数用的是同一份。
   const nodeMultiPingTaskIds = useNodeMultiPingTaskIds(uuid);
-  const routeInfo = useMemo(() => routeTags(meta?.tags ?? ""), [meta?.tags]);
+  const url = useMemo(routeUrl, []);
+  const {data: routeData} = useQuery({
+    queryKey:["measured-routes",url],
+    enabled: Boolean(url && multiPingActive),
+    staleTime: 290000, refetchInterval: 300000, retry:false,
+    queryFn:async ({signal})=>{
+      const response=await fetch(url,{signal,cache:"no-store",credentials:"omit",referrerPolicy:"no-referrer"});
+      if (!response.ok) throw Error("route data unavailable");
+      return response.json() as Promise<unknown>;
+    },
+  });
+  const routeInfo = useMemo(() => routeNames(routeData, uuid, bucketNow), [routeData,uuid,bucketNow]);
   const {data: fx} = useQuery({
     queryKey: ["cost-rates", costRateApiUrl],
     queryFn: ({signal}) => getExchangeRates(costRateApiUrl,{signal}),
@@ -176,7 +187,7 @@ export function useNodeCardModel(
         latencyWindowMs,
       );
       // 每行的丢包率同样从这一行的柱子算，理由见上面的 `ping`。
-      return { ...line, route:routeInfo.routes[taskId], buckets, loss: lossFromBuckets(buckets) };
+      return { ...line, route:routeInfo[taskId], buckets, loss: lossFromBuckets(buckets) };
     });
   }, [
     routeInfo, bucketNow,
@@ -192,7 +203,7 @@ export function useNodeCardModel(
 
   const metaModel = useMemo(() => {
     if (!meta) return null;
-    const tags = parseTags(routeInfo.tags);
+    const tags = parseTags(meta.tags);
     const group = showCardGroup ? meta.group : undefined;
     const subtitleParts = [group, meta.public_remark]
       .map((part) => part?.trim())
@@ -222,7 +233,7 @@ export function useNodeCardModel(
       osName: resolveOsInfo(meta.os).name,
       loadBaseline: meta.cpu_cores > 0 ? meta.cpu_cores : 4,
     };
-  }, [fx, routeInfo, meta, now, showCardGroup, showCardPrice]);
+  }, [fx, meta, now, showCardGroup, showCardPrice]);
 
   // ping 派生的颜色只在 ping item 变化时才变。
   const pingModel = useMemo(

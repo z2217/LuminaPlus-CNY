@@ -699,7 +699,9 @@
   }
 }
 
-.multi-ping-columns { grid-template-columns:minmax(0, 4fr) minmax(0, 6fr); gap:12px; }
+.multi-ping-columns:has(.route-pair) { grid-template-columns:minmax(0, 4fr) minmax(0, 6fr); gap:12px; }
 .multi-ping-metric-head .route-pair {display:flex; min-width:0; margin-right:auto; gap:3px; font-size:10px; font-weight:600;}
 .route-pair span {white-space:nowrap; overflow:hidden; text-overflow:ellipsis; padding:0 3px; border-radius:4px;color:var(--text-secondary);background:rgba(40,175,130,.13)}
 .route-pair span + span {background:rgba(136,100,230,.14)}
+.multi-ping-metric-head .route-pair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:94px;text-align:center}
+.route-pair span:empty {visibility:hidden}

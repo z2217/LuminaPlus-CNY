@@ -33,13 +33,11 @@ import {
   sortHomeGroupOptions,
 } from "@/utils/homeNodes";
 import { getDisplayRegionCode } from "@/utils/geo";
-import { useHomeSort } from "@/hooks/useHomeSort";
 import { useHomeNodeOrder } from "@/hooks/useHomeNodeOrder";
 import { useHourlyClock } from "@/hooks/useClock";
 import { usePacedRate } from "@/hooks/usePacedRate";
 import { preloadAssetsPage } from "@/services/assetsPageLoader";
 import { getLocalThemeSettings, saveLocalThemeSettings } from "@/services/themeSettingsStore";
-import { HomeSortControl } from "./HomeSortControl";
 import {
   getOverviewRating,
   type OverviewRating,
@@ -417,11 +415,8 @@ export function NodeGrid() {
   const siteName = publicConfig?.sitename?.trim() || t("home.defaultSiteName");
   const themeSettings = useThemeSettings();
   const { mode } = useViewMode();
-  const sort = useHomeSort();
-  // enableHomeSort 控制访客能否改排序;关闭时无视 session 覆盖、直接用管理员默认序(默认仍是 weight)。
-  const sortEnabled = themeSettings.isReady && themeSettings.enableHomeSort;
-  const sortField = sortEnabled ? sort.field : themeSettings.homeSortField;
-  const sortDirection = sortEnabled ? sort.direction : themeSettings.homeSortDirection;
+  const sortField = themeSettings.homeSortField;
+  const sortDirection = themeSettings.homeSortDirection;
   const [selectedGroup, setSelectedGroup] = useState(HOME_ALL_GROUP);
   const [selectedRegion, setSelectedRegion] = useState(HOME_ALL_REGION);
   useHomepagePingOverview(mode);
@@ -698,7 +693,6 @@ export function NodeGrid() {
   );
   const showGroupTabs =
     themeSettings.isReady && themeSettings.showGroupTabs && groupOptions.length > 0;
-  const showHomeSort = sortEnabled && visibleNodes.length > 1;
   // 地区栏:只有一个地区时筛选无意义,>1 才显示。
   const showRegionBar =
     themeSettings.isReady && themeSettings.showRegionBar && regionOptions.length > 1;
@@ -797,7 +791,7 @@ export function NodeGrid() {
   return (
     <>
       {homeHeader}
-      {(showGroupTabs || showHomeSort) && (
+      {showGroupTabs && (
         // 分组标签落首列、排序钉在末列右侧；窄屏时两者保持在同一控件栏内。
         <div className={controlsWrapClassName} style={controlsStyle}>
           {showGroupTabs && (
@@ -806,10 +800,9 @@ export function NodeGrid() {
               selectedGroup={selectedGroup}
               onSelectGroup={setSelectedGroup}
               onReorder={handleGroupReorder}
-              hasSort={showHomeSort}
+              hasSort={false}
             />
           )}
-          {showHomeSort && <HomeSortControl state={sort} />}
         </div>
       )}
       {showRegionBar && (
