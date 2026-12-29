@@ -28,8 +28,8 @@ class Handler(BaseHTTPRequestHandler):
                     if node not in keys or (name is not None and name not in AS.values()):
                         raise ValueError()
                     pair = data.setdefault(node,{}).setdefault('1',[None,None])
-                    if not pair[0] or pair[0]['at'] < at:
-                        pair[0] = dict(name=name,at=at) if name else None
+                    if name and (not pair[0] or pair[0]['at'] < at):
+                        pair[0] = dict(name=name,at=at)
             else:
                 (node, row), = json.loads(body).items()
                 digest = hmac.new(keys[node].encode(), body, hashlib.sha256).hexdigest()
@@ -40,18 +40,12 @@ class Handler(BaseHTTPRequestHandler):
                     pair = current.setdefault(key, [None, None])
                     value = row[key][1]
                     if value is None:
-                        pair[1] = None
                         continue
                     at, name = value['at'], value['name']
                     if type(at) != int or not now-300000 < at <= now+30000 or name not in AS.values():
                         raise ValueError()
                     if not pair[1] or pair[1]['at'] < at:
                         pair[1] = dict(name=name, at=at)
-            for record in data.values():
-                for pair in record.values():
-                    for i,v in enumerate(pair):
-                        if v and now-v['at'] >= 9 * 3600000:
-                            pair[i] = None
         except (KeyError, AttributeError, IndexError, ValueError, TypeError, RecursionError):
             self.send_error(400)
             return

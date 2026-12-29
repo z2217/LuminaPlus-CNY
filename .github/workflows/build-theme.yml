@@ -130,8 +130,7 @@ jobs:
             git -C "${workdir}" remote add origin "${remote}"
           fi
 
-          # 换成本次产物：删掉除 .git 外的所有旧文件，再整包拷入。
-          find "${workdir}" -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          # 保留旧哈希资源，Worker 缓存的 HTML 仍会请求它们。
           cp LICENSE dist/
           cp -R dist/. "${workdir}/"
 

@@ -8,7 +8,7 @@ export function routeNames(data: unknown, id: string, now: number) {
     const pair = (row as Record<number,unknown>)[key];
     if (!Array.isArray(pair)) continue;
     const labels = [pair[0], pair[1]].map(item =>
-      item && typeof item.at === "number" && now >= item.at && now-item.at < 9 * 3600000 &&
+      item && typeof item.at === "number" && item.at > 0 && now >= item.at &&
       names.has(item.name) ? String(item.name) : "");
     if (labels.some(Boolean)) routes[key] = labels;
   }

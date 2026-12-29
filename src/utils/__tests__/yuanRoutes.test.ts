@@ -1,9 +1,9 @@
 import { expect,it } from "vitest";
 import {routeNames} from "../routes";
 import {displayMoney} from "../cost";
-it("accepts fresh measurements only with directional slots",()=>{
+it("keeps last successful measurements and rejects future results",()=>{
  const a={at:36000000,name:"9929"}, b={at:36000000,name:"163"};
- expect(routeNames({x:{1:[a,a],2:[b,a],3:[null,{...a,at:1}]}},"x",36000001)).toEqual({1:["9929","9929"],2:["163","9929"]});
+ expect(routeNames({x:{1:[a,a],2:[b,a],3:[{...a,at:1},{...b,at:36000002}]}},"x",36000001)).toEqual({1:["9929","9929"],2:["163","9929"],3:["9929",""]});
  expect(routeNames({x:{1:[null,b]}},"x",36000001)).toEqual({1:["","163"]});
  expect(routeNames({},"missing",36000000)).toEqual({});
 });

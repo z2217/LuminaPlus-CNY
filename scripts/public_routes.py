@@ -14,7 +14,7 @@ def public(data, now):
                 if item is None:
                     continue
                 at, name = item['at'], item['name']
-                if type(at) is int and now-32400000 < at <= now+30000 and name in AS.values():
+                if type(at) is int and 0 < at <= now+30000 and name in AS.values():
                     pair[i] = dict(at=at, name=name)
             result[node][key] = pair
     if not result:
