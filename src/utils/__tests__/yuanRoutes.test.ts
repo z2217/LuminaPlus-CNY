@@ -2,10 +2,10 @@ import { expect,it } from "vitest";
 import {routeNames} from "../routes";
 import {displayMoney} from "../cost";
 it("accepts fresh measurements only with directional slots",()=>{
- const a={at:8000000,name:"9929"}, b={at:8000000,name:"163"};
- expect(routeNames({x:{1:[a,a],2:[b,a],3:[null,{...a,at:1}]}},"x",8000001)).toEqual({1:["9929","9929"],2:["163","9929"]});
- expect(routeNames({x:{1:[null,b]}},"x",8000001)).toEqual({1:["","163"]});
- expect(routeNames({},"missing",8000000)).toEqual({});
+ const a={at:36000000,name:"9929"}, b={at:36000000,name:"163"};
+ expect(routeNames({x:{1:[a,a],2:[b,a],3:[null,{...a,at:1}]}},"x",36000001)).toEqual({1:["9929","9929"],2:["163","9929"]});
+ expect(routeNames({x:{1:[null,b]}},"x",36000001)).toEqual({1:["","163"]});
+ expect(routeNames({},"missing",36000000)).toEqual({});
 });
 it("converts prices without changing free plans",()=>{
  const rate={CNY:6.6,USD:1,HKD:7.8};

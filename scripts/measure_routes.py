@@ -7,10 +7,13 @@ def identify(trace, target, reverse):
     hops = [line for line in trace.splitlines() if re.match(r'^\s*\d+\s+',line)]
     if not hops or target not in hops[-1].split():
         return None
-    for hop in (hops if reverse else reversed(hops)):
-        for number in re.findall(r'\bAS(\d+)\b',hop):
-            if int(number) in AS:
-                return AS[int(number)]
+    if '!' in hops[-1]:
+        return None
+    middle = hops[:-1]
+    for hop in (middle if reverse else reversed(middle)):
+        numbers = set(map(int, re.findall(r'\bAS(\d+)\b', hop)))
+        if numbers.intersection(AS):
+            return AS[next(iter(numbers))] if len(numbers) == 1 else None
     return None
 
 def measure(job):
@@ -18,14 +21,18 @@ def measure(job):
     target = str(ipaddress.IPv4Address(dest))
     if not re.fullmatch(r'[A-Za-z0-9_][A-Za-z0-9_.-]*',source):
         raise ValueError("Invalid SSH alias")
-    cmd = ['traceroute','-4','-n','-A','-q','1','-w','2','-m','32',target]
+    cmd = ['traceroute','-4','-n','-I','-A','-q','1','-w','1','-m','32',target]
     if source != 'local':
         cmd = ['ssh','-oBatchMode=yes','-oStrictHostKeyChecking=yes','-oConnectTimeout=8',source]+cmd
     try:
-        trace = subprocess.check_output(cmd,timeout=100,text=True)
-        name = identify(trace,target,direction==1)
-        if name:
-            return node,key,direction,dict(name=name,at=int(time.time()*1000))
+        for attempt in range(2):
+            trace = subprocess.check_output(cmd,timeout=50,text=True)
+            name = identify(trace,target,direction==1)
+            if name:
+                return node,key,direction,dict(name=name,at=int(time.time()*1000))
+            if not attempt:
+                time.sleep(2)
+        print(node,key,direction,'no confirmed transit',file=sys.stderr)
     except (OSError,subprocess.SubprocessError) as error:
         print(node,key,direction,type(error).__name__,file=sys.stderr)
     return node,key,direction,None

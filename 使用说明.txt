@@ -1,4 +1,4 @@
-LuminaPlus 1.2.25 三网与人民币版
+LuminaPlus 1.2.26 三网与人民币版
 原作者及许可见 LICENSE。上游 https://github.com/volcano-1025/CFSM-Theme-LuminaPlus
 
 安装
@@ -6,10 +6,10 @@ LuminaPlus 1.2.25 三网与人民币版
 源码包供维护，用 Node 24 执行 npm ci 和 npm run build，构建结果在 dist 目录。
 
 三网
-开启多线路大卡或小卡。左去右回，重复保留，未知或超过两小时的结果留空。只显示最靠近 VPS 的已知骨干 ASN，无法判定 GIA 等具体产品。与 Ping 目标不同可能产生不同路径。
+开启多线路大卡或小卡。左去右回，重复保留，未知或超过九小时的结果留空。只显示中间跳点里最靠近 VPS 的已知骨干 ASN，无法判定 GIA 等具体产品。与 Ping 目标不同可能产生不同路径。
 在可信管理机配置私有 JSON，禁止发布配置。示例中节点键换成 /api/servers 返回的节点 id。1、2、3 对应电信、联通、移动。ssh 是已验证主机密钥的 SSH 配置别名，可用 local 表示本机。ip 是另一端能直达的自有测试 IPv4。缺少某个方向的源或目标可省略相应字段。
 {"nodes":{"节点ID":{"ssh":"vps1","ip":"192.0.2.1"}},"carriers":{"1":{"ssh":"ct","ip":"192.0.2.2"},"2":{"ssh":"cu","ip":"192.0.2.3"},"3":{"ssh":"cm","ip":"192.0.2.4"}}}
-各测试源需要 Linux traceroute 支持 -A ASN 查询，可能会将跳点 IP 发送至第三方 ASN 查询服务。仅对授权端点测试。管理机每30分钟运行 python3 scripts/measure_routes.py /私有目录/config.json /公开目录/routes.json 。仅公开结果文件，HTTPS 服务允许探针站点跨域读取。后台自定义 Head 添加 <meta name="cfsm-routes" content="https://你的域名/routes.json"> 。首页每5分钟读取。没有结果地址时不发请求。
+各测试源需要 Linux traceroute 支持 -A ASN 查询，可能会将跳点 IP 发送至第三方 ASN 查询服务。仅对授权端点测试。管理机每8小时运行 python3 scripts/measure_routes.py /私有目录/config.json /公开目录/routes.json 。仅公开结果文件，HTTPS 服务允许探针站点跨域读取。后台自定义 Head 添加 <meta name="cfsm-routes" content="https://你的域名/routes.json"> 。首页每5分钟读取。本站默认使用公开结果接口，其他站点未配置时不发请求。
 
 人民币
 价格仍在后台按原币种填写。月付和年付周期保留。卡片、续费提醒和资产页共用主题的汇率接口。默认 Frankfurter 的美元基准参考价，首页每小时检查，断网先用本地缓存，首次请求失败且无缓存时美元按 6.6 估算。其他外币缺汇率时卡片提示汇率待更新，资产汇总暂不计入。币种留空按人民币处理。

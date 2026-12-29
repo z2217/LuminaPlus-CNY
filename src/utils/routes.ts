@@ -8,7 +8,7 @@ export function routeNames(data: unknown, id: string, now: number) {
     const pair = (row as Record<number,unknown>)[key];
     if (!Array.isArray(pair)) continue;
     const labels = [pair[0], pair[1]].map(item =>
-      item && typeof item.at === "number" && now >= item.at && now-item.at < 7200000 &&
+      item && typeof item.at === "number" && now >= item.at && now-item.at < 9 * 3600000 &&
       names.has(item.name) ? String(item.name) : "");
     if (labels.some(Boolean)) routes[key] = labels;
   }
@@ -16,7 +16,10 @@ export function routeNames(data: unknown, id: string, now: number) {
 }
 export function routeUrl() {
   const value=document.querySelector<HTMLMetaElement>('meta[name="cfsm-routes"]')?.content;
-  if (!value) return "";
+  if (!value) {
+    return location.hostname === "cf-server-monitor.zhjt2217.workers.dev"
+      ? "https://zhjt2217.com/route-data/routes.json" : "";
+  }
   try {
     const url=new URL(value,location.origin);
     return url.protocol==="https:" ? url.href : "";
