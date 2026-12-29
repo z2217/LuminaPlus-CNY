@@ -14,25 +14,39 @@ class Handler(BaseHTTPRequestHandler):
             if self.path != '/route-report' or not 0 < size <= 2048:
                 raise ValueError()
             body = self.rfile.read(size)
-            (node, row), = json.loads(body).items()
-            digest = hmac.new(keys[node].encode(), body, hashlib.sha256).hexdigest()
-            if not hmac.compare_digest(digest, self.headers.get('X-Signature','')):
-                raise ValueError()
-            data = json.loads(out.read_bytes()) if out.exists() else {}
-            current = data.setdefault(node, {})
             now = time.time()*1000
-            for key in '123':
-                pair = current.setdefault(key, [None, None])
-                for i, value in enumerate(row[key]):
+            data = json.loads(out.read_bytes()) if out.exists() else {}
+            if 'X-Home' in self.headers:
+                secret = Path(sys.argv[1]).with_name('home.key').read_bytes()
+                if not hmac.compare_digest(hmac.digest(secret,body,'sha256').hex(),self.headers['X-Home']):
+                    raise ValueError()
+                payload = json.loads(body)
+                at = payload['at']
+                if type(at) != int or not now-300000 < at <= now+30000:
+                    raise ValueError()
+                for node,name in payload['results'].items():
+                    if node not in keys or (name is not None and name not in AS.values()):
+                        raise ValueError()
+                    pair = data.setdefault(node,{}).setdefault('1',[None,None])
+                    if not pair[0] or pair[0]['at'] < at:
+                        pair[0] = dict(name=name,at=at) if name else None
+            else:
+                (node, row), = json.loads(body).items()
+                digest = hmac.new(keys[node].encode(), body, hashlib.sha256).hexdigest()
+                if not hmac.compare_digest(digest, self.headers.get('X-Signature','')):
+                    raise ValueError()
+                current = data.setdefault(node, {})
+                for key in '123':
+                    pair = current.setdefault(key, [None, None])
+                    value = row[key][1]
                     if value is None:
-                        if i == 1:
-                            pair[i] = None
+                        pair[1] = None
                         continue
                     at, name = value['at'], value['name']
                     if type(at) != int or not now-300000 < at <= now+30000 or name not in AS.values():
                         raise ValueError()
-                    if not pair[i] or pair[i]['at'] < at:
-                        pair[i] = dict(name=name, at=at)
+                    if not pair[1] or pair[1]['at'] < at:
+                        pair[1] = dict(name=name, at=at)
             for record in data.values():
                 for pair in record.values():
                     for i,v in enumerate(pair):

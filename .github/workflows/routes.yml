@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/workflows/routes.yml', 'scripts/public_routes.py']
+    paths: ['.github/workflows/routes.yml', 'scripts/*routes.py']
 permissions:
   contents: write
 concurrency: public-route-labels
@@ -32,3 +32,4 @@ jobs:
             git commit -m "Refresh measured routes"
             git push origin HEAD:routes
           fi
+

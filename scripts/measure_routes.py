@@ -25,8 +25,12 @@ def measure(job):
     if source != 'local':
         cmd = ['ssh','-oBatchMode=yes','-oStrictHostKeyChecking=yes','-oConnectTimeout=8',source]+cmd
     try:
-        for attempt in range(2):
-            trace = subprocess.check_output(cmd,timeout=50,text=True)
+        for attempt in range(3 if direction==1 else 2):
+            if attempt==2:
+                # TCP to the same DNS endpoint as a last resort.
+                pos=cmd.index('-I')
+                cmd[pos:pos+1]=['-T','-p','53']
+            trace = subprocess.check_output(cmd,timeout=40,text=True)
             name = identify(trace,target,direction==1)
             if name:
                 return node,key,direction,dict(name=name,at=int(time.time()*1000))
