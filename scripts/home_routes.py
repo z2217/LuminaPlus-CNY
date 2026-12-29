@@ -71,6 +71,26 @@ def resolve(traces):
     return result
 
 if __name__=='__main__':
+    from datetime import datetime, timedelta, timezone
+    zone=timezone(timedelta(hours=8))
+    last=root/'last.json'
+    if last.exists():
+        record=json.loads(last.read_bytes())
+        if (datetime.fromtimestamp(record['at']/1000,zone).date()==datetime.now(zone).date()
+                and any(record['results'].values())):
+            raise SystemExit(0)
+    # Periodic fallback for sessions spanning midnight. Skip locked/idle desktops.
+    user32=c.WinDLL("user32")
+    info=(c.c_uint32*2)(8,0)
+    user32.OpenInputDesktop.restype=c.c_void_p
+    desktop=user32.OpenInputDesktop(0,False,0x0100)
+    if not desktop:
+        raise SystemExit(0)
+    user32.CloseDesktop(c.c_void_p(desktop))
+    if not user32.GetLastInputInfo(c.byref(info)):
+        raise SystemExit(0)
+    if (c.windll.kernel32.GetTickCount()-info[1]) % (2**32)>900000:
+        raise SystemExit(0)
     settings=json.loads((root/'config.json').read_bytes())
     gateway=settings['gateway']
     src=subprocess.check_output(['powershell.exe','-NoProfile','-NonInteractive','-Command',
@@ -100,7 +120,8 @@ if __name__=='__main__':
                 break
             time.sleep(3)
             traces=list(pool.map(lambda n:trace(targets[n]) if not labels[n] else ([],False),targets))
-    print(list(labels.values()),flush=True)
+    if not any(labels.values()):
+        raise RuntimeError('No verified home route')
     if settings.get('secret'):
         now=int(time.time()*1000)
         body=json.dumps(dict(at=now,results=labels)).encode()
@@ -109,5 +130,7 @@ if __name__=='__main__':
         with opener.open(req,timeout=20) as resp:
             if resp.status!=204:
                 raise RuntimeError(resp.status)
-        (root/'last.json').write_bytes(body)
+        tmp=root/'last.tmp'
+        tmp.write_bytes(body)
+        os.replace(tmp,last)
 
