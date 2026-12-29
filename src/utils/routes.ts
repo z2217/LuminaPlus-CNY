@@ -18,10 +18,11 @@ export function routeUrl() {
   const value=document.querySelector<HTMLMetaElement>('meta[name="cfsm-routes"]')?.content;
   if (!value) {
     return location.hostname === "cf-server-monitor.zhjt2217.workers.dev"
-      ? "https://zhjt2217.com/route-data/routes.json" : "";
+      ? "https://raw.githubusercontent.com/z2217/LuminaPlus-CNY/routes/routes.json" : "";
   }
   try {
     const url=new URL(value,location.origin);
     return url.protocol==="https:" ? url.href : "";
   } catch {return "";}
 }
+

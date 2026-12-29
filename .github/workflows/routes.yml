@@ -1,0 +1,34 @@
+name: Publish route labels
+on:
+  schedule:
+    - cron: '12 0,8,16 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/routes.yml', 'scripts/public_routes.py']
+permissions:
+  contents: write
+concurrency: public-route-labels
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate public measurements
+        run: |
+          curl --fail --silent --show-error --max-time 30 --retry 3 https://zhjt2217.com/route-data/routes.json | python3 scripts/public_routes.py > "$RUNNER_TEMP/routes.json"
+      - uses: actions/checkout@v4
+        with:
+          ref: routes
+          path: labels
+      - working-directory: labels
+        run: |
+          cp "$RUNNER_TEMP/routes.json" routes.json
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add routes.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Refresh measured routes"
+            git push origin HEAD:routes
+          fi
