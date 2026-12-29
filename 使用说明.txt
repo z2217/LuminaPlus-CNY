@@ -1,4 +1,4 @@
-LuminaPlus 1.2.27 三网与人民币版
+LuminaPlus 1.2.28 三网与人民币版
 原作者及许可见 LICENSE。上游 https://github.com/volcano-1025/CFSM-Theme-LuminaPlus
 
 安装

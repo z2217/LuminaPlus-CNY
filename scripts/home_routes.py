@@ -11,7 +11,10 @@ def trace(dst):
     try:
         for ttl in range(1,33):
             ip,status = probe(handle,src,dst,ttl)
-            if status == 11010 and ttl<=16:
+            for _ in range(2):
+                if status != 11010 or ttl>16:
+                    break
+                time.sleep(0.15)
                 ip,status = probe(handle,src,dst,ttl)
             if status == 0 and ip == dst:
                 return hops, True
@@ -85,7 +88,7 @@ if __name__=='__main__':
     if time.time()-(root/'asn.gz').stat().st_mtime>2592000:
         raise RuntimeError('Stale ASN database')
     targets=json.loads((root/'targets.json').read_bytes())
-    with concurrent.futures.ThreadPoolExecutor(3) as pool:
+    with concurrent.futures.ThreadPoolExecutor(2) as pool:
         traces=list(pool.map(trace,targets.values()))
         labels={}
         for attempt in range(2):
