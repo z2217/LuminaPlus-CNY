@@ -33,3 +33,8 @@ __pycache__/
 /scripts/*.key
 /scripts/asn.gz
 /scripts/last.json
+/scripts/last-traces.json
+/scripts/geo.csv
+/scripts/node.json
+/scripts/*.part
+/scripts/traces.tmp

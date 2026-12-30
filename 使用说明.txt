@@ -6,7 +6,7 @@ LuminaPlus 1.2.29 三网与人民币版
 源码包供维护，用 Node 24 执行 npm ci 和 npm run build，构建结果在 dist 目录。
 
 三网
-开启多线路大卡或小卡。左去右回，重复保留，从未测到的方向留空，已测到的方向保留最后一次有效值。只显示中间跳点里最靠近 VPS 的已知骨干 ASN，无法判定 GIA 等具体产品。与 Ping 目标不同可能产生不同路径。
+开启多线路大卡或小卡。左去右回，重复保留，从未测到的方向留空，已测到的方向保留最后一次有效值。去程显示靠近 VPS 的已识别骨干，回程显示三地测量中至少两地一致的线路，无法判定 GIA 等具体产品。与 Ping 目标不同可能产生不同路径。
 在可信管理机配置私有 JSON，禁止发布配置。示例中节点键换成 /api/servers 返回的节点 id。1、2、3 对应电信、联通、移动。ssh 是已验证主机密钥的 SSH 配置别名，可用 local 表示本机。ip 是另一端能直达的自有测试 IPv4。缺少某个方向的源或目标可省略相应字段。
 {"nodes":{"节点ID":{"ssh":"vps1","ip":"192.0.2.1"}},"carriers":{"1":{"ssh":"ct","ip":"192.0.2.2"},"2":{"ssh":"cu","ip":"192.0.2.3"},"3":{"ssh":"cm","ip":"192.0.2.4"}}}
 各测试源需要 Linux traceroute 支持 -A ASN 查询，可能会将跳点 IP 发送至第三方 ASN 查询服务。仅对授权端点测试。管理机每天运行 python3 scripts/measure_routes.py /私有目录/config.json /公开目录/routes.json 。仅公开结果文件，HTTPS 服务允许探针站点跨域读取。后台自定义 Head 添加 <meta name="cfsm-routes" content="https://你的域名/routes.json"> 。首页每5分钟读取。本站默认使用公开结果接口，其他站点未配置时不发请求。
@@ -16,5 +16,10 @@ LuminaPlus 1.2.29 三网与人民币版
 
 
 家宽去程与三网回程
-Windows本机每天首次登录、解锁、唤醒或联网后从家庭网关对应的IPv4接口发起ICMP路由追踪。仅在首跳匹配、前段确认电信AS4134且到达终点时，取第六跳起最接近VPS的可识别骨干。使用本地IPtoASN库，缺少归属的公网中间跳点查询RIPEstat路由登记。家宽只更新电信左栏，VPS只更新右栏。右栏优先ICMP，连续两次无结果时对同一DNS目标补测TCP 53。不同协议的路径可能不同。线路名无法证明套餐等级。
+Windows本机每天首次登录、解锁、唤醒或联网后从家庭网关对应的IPv4接口发起ICMP路由追踪。仅在首跳匹配、前段确认电信AS4134且到达终点时，取第六跳起最接近VPS的可识别骨干。使用本地IPtoASN库，缺少归属的公网中间跳点查询RIPEstat路由登记。家宽只更新电信左栏，VPS只更新右栏。右栏使用下述三地回程测量。不同协议的路径可能不同。线路名无法证明套餐等级。
 上报密钥、节点地址和网关等配置放在仓库外。公开同步仅包含节点ID、标签和时间。家宽按北京时间自然日去重，当天有成功上报即跳过。持续使用电脑时通过本地活动检查补触发。VPS回程每天北京时间20点独立测量。GitHub每半小时同步已有数据，不发起测量。未测到新结果时继续显示上次有效值，定时发布可能有延迟。
+
+离线回程识别
+在每台VPS的独立私有目录放置 report_routes.py、offline_routes.py 和 measure_routes.py，安装 traceroute、curl 及 Python 3.11，使用 python3 report_routes.py /私有路径/node.json --offline 运行。需要原始套接字权限及脚本目录写权限。私有配置含单节点 nodes、签名 secret 和 HTTPS endpoint，不要放在仓库内。
+参考 NetQuality 的公开测试目标，北京、上海、广东各测电信、联通和移动。每条路径向端口80分别发起TCP和UDP追踪，每跳3次，包长1400字节，两者均未抵达时补ICMP。只分析确认到达的路径，排除终点。按地理库首个大陆跳点及其前两个可见跳点开始，分析连续的已识别同运营商骨干，遇到跨网交接时停止。59.43段按CN2特征处理。位置和ASN均有误差，不能用结果推断具体套餐。单地区各有效协议不一致时弃票，至少两地一致才上报新标签，否则保留历史值。并非复刻NodeQuality报告。
+每周下载完整数据库，本地逐跳查询。ASN来源 https://iptoasn.com/ ，地理数据 IP Geolocation by DB-IP https://db-ip.com/ （DB-IP Country Lite，CC BY 4.0，经 https://github.com/sapics/ip-location-db 分发）。不上传完整路径。各机仅保留最近一轮 last-traces.json，供本机运行 python3 offline_routes.py /私有路径/node.json unused --replay --debug 复核。DNS、数据库下载、测试目标及接收端均可能看到请求来源IP。家宽去程仍使用原有独立脚本。

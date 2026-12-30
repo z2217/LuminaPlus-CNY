@@ -1,6 +1,9 @@
 """Publish one local node's measured labels over HTTPS."""
 import hashlib, hmac, json, pathlib, sys, tempfile, urllib.request
-from measure_routes import main
+if "--offline" in sys.argv:
+    from offline_routes import main
+else:
+    from measure_routes import main
 
 config = pathlib.Path(sys.argv[1])
 settings = json.loads(config.read_bytes())
