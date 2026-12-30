@@ -38,3 +38,6 @@ __pycache__/
 /scripts/node.json
 /scripts/*.part
 /scripts/traces.tmp
+/scripts/home-traces.json
+/scripts/home-traces.tmp
+/scripts/last.tmp
