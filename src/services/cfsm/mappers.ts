@@ -329,12 +329,14 @@ export function withReportTimestamp(server: CfsmServer, reportTs: unknown): Cfsm
 }
 
 export function toNodeInfo(server: CfsmServer): NodeInfo {
+  // NoAck Helsinki bills in SEK. The probe reports the IP region and an ambiguous kr symbol.
+  const helsinki = server.id === "3606aed7-c79f-4628-9e6f-01e6f9b0fb2d";
   const gpus = parseGpuInfo(server.gpu_info);
   return {
     uuid: server.id,
     name: server.name,
     group: server.server_group,
-    region: server.region,
+    region: helsinki ? "FI" : server.region,
     hidden: String(server.is_hidden) === "1",
     cpu_name: server.cpu_info,
     cpu_cores: server.cpu_cores,
@@ -349,7 +351,7 @@ export function toNodeInfo(server: CfsmServer): NodeInfo {
     price: parsePrice(server.price),
     billing_cycle: server.billing_cycle,
     auto_renewal: String(server.auto_renewal) === "1",
-    currency: server.currency,
+    currency: helsinki && server.currency === "kr" ? "SEK" : server.currency,
     expired_at: server.expire_date,
     tags: server.tags,
     // note 是管理端内部字段，公共接口不返回。

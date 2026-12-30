@@ -591,3 +591,10 @@ describe("disabledCarrierTaskIds", () => {
     expect(disabledCarrierTaskIds(EMPTY_CARRIER_PING)).toEqual([]);
   });
 });
+
+it("uses the Helsinki region and SEK only for the NoAck probe", () => {
+  const fi = { id: "3606aed7-c79f-4628-9e6f-01e6f9b0fb2d", region: "DE", currency: "kr" };
+  expect(toNodeInfo(server(fi))).toMatchObject({ region: "FI", currency: "SEK" });
+  expect(toNodeInfo(server({ ...fi, id: "other" }))).toMatchObject({ region: "DE", currency: "kr" });
+  expect(toNodeInfo(server({ ...fi, currency: "EUR" })).currency).toBe("EUR");
+});
