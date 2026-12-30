@@ -1,5 +1,6 @@
-import { expect,it } from "vitest";
-import {routeNames} from "../routes";
+// @vitest-environment jsdom
+import { expect,it,vi } from "vitest";
+import {routeNames,routeUrl} from "../routes";
 import {displayMoney} from "../cost";
 it("keeps last successful measurements and rejects future results",()=>{
  const a={at:36000000,name:"9929"}, b={at:36000000,name:"163"};
@@ -17,3 +18,13 @@ it("converts prices without changing free plans",()=>{
  expect(price("$",-1)).toBe(-1);
 });
 
+
+it("loads public route data only on both monitor hosts by default",()=>{
+ const url="https://raw.githubusercontent.com/z2217/LuminaPlus-CNY/routes/routes.json";
+ try {
+  for (const hostname of ["status.zhjt2217.com","cf-server-monitor.zhjt2217.workers.dev","status.zhjt2217.com.example.org"]) {
+   vi.stubGlobal("location",{hostname,origin:"https://"+hostname});
+   expect(routeUrl()).toBe(hostname.endsWith(".org") ? "" : url);
+  }
+ } finally {vi.unstubAllGlobals();}
+});
